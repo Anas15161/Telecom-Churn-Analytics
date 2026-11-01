@@ -2,7 +2,7 @@
 
 Ce document contient toutes les instructions nécessaires pour installer, lancer et tester l'application de prédiction du Churn Client de Horizon Telecom sur votre machine.
 
----
+----
 
 ## 📋 Prérequis
 
