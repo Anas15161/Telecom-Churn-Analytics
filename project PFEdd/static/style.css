@@ -408,3 +408,327 @@ footer {
 .status-badge {
     animation: staggerIn 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
 }
+
+/* Header Navigation */
+.header-actions {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+    flex-wrap: wrap;
+}
+
+/* Language Switcher Component */
+.lang-switcher {
+    display: inline-flex;
+    background: #edf2f7;
+    border-radius: 24px;
+    padding: 3px;
+    border: 1px solid var(--border-gray);
+    box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.06);
+    vertical-align: middle;
+}
+
+.lang-btn {
+    border: none;
+    background: transparent;
+    color: #4a5568;
+    padding: 6px 14px;
+    border-radius: 20px;
+    font-size: 0.8rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.25s ease;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+}
+
+.lang-btn.active {
+    background: var(--mt-red);
+    color: #ffffff;
+    box-shadow: 0 2px 6px rgba(227, 6, 19, 0.35);
+}
+
+.lang-btn:hover:not(.active) {
+    color: var(--mt-red);
+    background: rgba(0, 0, 0, 0.04);
+}
+
+/* Prediction Result Card */
+.result-card-container {
+    margin: 25px 0 30px;
+    animation: fadeInUp 0.5s ease-out;
+}
+
+.result-card {
+    background: #ffffff;
+    border-radius: 16px;
+    padding: 24px;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.08);
+    border: 2px solid #e9ecef;
+    position: relative;
+    overflow: hidden;
+}
+
+.result-card.card-churn {
+    border-color: #ffcdd2;
+    background: linear-gradient(180deg, #fff9f9 0%, #ffffff 100%);
+}
+
+.result-card.card-no-churn {
+    border-color: #c8e6c9;
+    background: linear-gradient(180deg, #f7fcf8 0%, #ffffff 100%);
+}
+
+.result-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 20px;
+    border-bottom: 1px solid #edf2f7;
+    padding-bottom: 20px;
+    margin-bottom: 20px;
+}
+
+.result-title-group h3 {
+    margin: 8px 0 0;
+    font-size: 1.4rem;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.card-churn .result-title-group h3 {
+    color: #c62828;
+}
+
+.card-no-churn .result-title-group h3 {
+    color: #2e7d32;
+}
+
+.risk-badge {
+    display: inline-block;
+    padding: 4px 14px;
+    border-radius: 20px;
+    font-size: 0.8rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+/* Speedometer / Gauge Styles */
+.gauge-wrapper {
+    position: relative;
+    width: 140px;
+    height: 140px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.gauge-wrapper canvas {
+    position: absolute;
+    top: 0;
+    left: 0;
+}
+
+.gauge-center {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    pointer-events: none;
+    z-index: 2;
+}
+
+.gauge-pct {
+    font-size: 1.5rem;
+    font-weight: 800;
+    color: var(--text-dark);
+}
+
+.gauge-sub {
+    font-size: 0.7rem;
+    color: #718096;
+    text-transform: uppercase;
+    font-weight: 600;
+}
+
+/* Progress bar container */
+.progress-bar-container {
+    margin-bottom: 20px;
+}
+
+.progress-labels {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.85rem;
+    font-weight: 600;
+    margin-bottom: 8px;
+}
+
+.custom-progress {
+    height: 12px;
+    background: #edf2f7;
+    border-radius: 10px;
+    overflow: hidden;
+    display: flex;
+}
+
+.progress-fill {
+    height: 100%;
+    transition: width 1s ease-in-out;
+}
+
+.progress-fill.loyal-fill {
+    background: linear-gradient(90deg, #43a047, #66bb6a);
+}
+
+.progress-fill.churn-fill {
+    background: linear-gradient(90deg, #e53935, #e30613);
+}
+
+/* Recommendation Box */
+.recommendation-box {
+    background: #f8fafc;
+    border-left: 4px solid var(--mt-red);
+    padding: 14px 18px;
+    border-radius: 8px;
+    margin-top: 15px;
+}
+
+.rec-title {
+    font-weight: 700;
+    font-size: 0.9rem;
+    color: var(--text-dark);
+    margin-bottom: 5px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.rec-title i {
+    color: #f59e0b;
+}
+
+.recommendation-box p {
+    margin: 0;
+    font-size: 0.85rem;
+    color: #4a5568;
+    line-height: 1.4;
+}
+
+/* Batch Dashboard & KPI Cards */
+.batch-dashboard {
+    margin-top: 25px;
+    animation: fadeInUp 0.6s ease-out;
+}
+
+.kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+    gap: 15px;
+    margin-bottom: 25px;
+}
+
+.kpi-card {
+    background: white;
+    border-radius: 12px;
+    padding: 18px;
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+    border: 1px solid #edf2f7;
+    border-left: 4px solid #4a5568;
+    transition: transform 0.2s, box-shadow 0.2s;
+}
+
+.kpi-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 16px rgba(0,0,0,0.08);
+}
+
+.kpi-card.kpi-danger {
+    border-left-color: var(--mt-red);
+}
+
+.kpi-card.kpi-success {
+    border-left-color: #2e7d32;
+}
+
+.kpi-card.kpi-warning {
+    border-left-color: #f59e0b;
+}
+
+.kpi-icon {
+    width: 48px;
+    height: 48px;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.4rem;
+}
+
+.icon-users { background: #e2e8f0; color: #475569; }
+.icon-churn { background: #ffebee; color: var(--mt-red); }
+.icon-loyal { background: #e8f5e9; color: #2e7d32; }
+.icon-money { background: #fef3c7; color: #d97706; }
+
+.kpi-val {
+    font-size: 1.4rem;
+    font-weight: 800;
+    color: var(--text-dark);
+    line-height: 1.2;
+}
+
+.kpi-pct {
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: #64748b;
+}
+
+.kpi-lbl {
+    font-size: 0.75rem;
+    color: #64748b;
+    text-transform: uppercase;
+    font-weight: 600;
+    margin-top: 4px;
+}
+
+/* Charts Grid */
+.charts-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+    gap: 20px;
+    margin-bottom: 30px;
+}
+
+.chart-box {
+    background: white;
+    border-radius: 12px;
+    padding: 20px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+    border: 1px solid #edf2f7;
+}
+
+.chart-box h4 {
+    margin: 0 0 15px;
+    font-size: 0.95rem;
+    color: var(--text-dark);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.chart-box h4 i {
+    color: var(--mt-red);
+}
+
+.chart-wrapper {
+    position: relative;
+    height: 250px;
+    width: 100%;
+}

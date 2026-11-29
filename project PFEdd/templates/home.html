@@ -7,13 +7,17 @@
     <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
     <link rel="icon" href="{{ url_for('static', filename='icon.png') }}">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <!-- Chart.js CDN for interactive visualizations -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- Internationalization Script -->
+    <script src="{{ url_for('static', filename='i18n.js') }}"></script>
 </head>
 <body>
     <div class="main-layout">
         <aside class="sidebar">
             <div class="sidebar-header">
-                <h3>Exemples du Dataset</h3>
-                <p>Cliquez pour remplir le formulaire</p>
+                <h3 data-i18n="sidebar_title">Exemples du Dataset</h3>
+                <p data-i18n="sidebar_subtitle">Cliquez pour tester un client type</p>
             </div>
             <div class="example-list">
                 {% for ex in examples %}
@@ -29,132 +33,244 @@
             <div class="container">
                 <div class="header">
                     <img src="{{ url_for('static', filename='horizon_logo.png') }}" alt="Horizon Telecom Logo" class="logo">
-                    <div style="display: flex; justify-content: space-between; align-items: center; width: 100%;"><h1>Prédiction de Résiliation Client</h1><a href="/details" class="btn btn-outline" style="text-decoration: none;"><i class="fas fa-file-alt"></i> Détails Techniques</a></div>
+                    <div style="display: flex; justify-content: space-between; align-items: center; width: 100%; flex-wrap: wrap; gap: 10px;">
+                        <h1 data-i18n="main_title">Prédiction de Résiliation Client</h1>
+                        <div class="header-actions">
+                            <!-- Language Switcher -->
+                            <div class="lang-switcher">
+                                <button type="button" class="lang-btn active" data-lang="fr" onclick="setLanguage('fr')">FR</button>
+                                <button type="button" class="lang-btn" data-lang="en" onclick="setLanguage('en')">EN</button>
+                            </div>
+                            <a href="/presentation" class="btn btn-primary" style="text-decoration: none;"><i class="fas fa-chalkboard-teacher"></i> <span data-i18n="nav_presentation">Présentation du Projet</span></a>
+                            <a href="/comparaison" class="btn btn-outline" style="text-decoration: none;"><i class="fas fa-chart-bar"></i> <span data-i18n="nav_model_comp">Comparatif Modèles</span></a>
+                            <a href="/details" class="btn btn-outline" style="text-decoration: none;"><i class="fas fa-file-alt"></i> <span data-i18n="nav_methodology">Méthodologie</span></a>
+                        </div>
+                    </div>
                 </div>
 
                 <div class="btn-group">
-                    <button class="btn btn-primary" onclick="showSingleCustomer()">Individuel</button>
-                    <button class="btn btn-outline" onclick="showCSVExcel()">Batch (CSV/Excel)</button>
+                    <button id="btnSingle" class="btn btn-primary" onclick="showSingleCustomer()">
+                        <i class="fas fa-user"></i> <span data-i18n="btn_single">Analyse Individuelle</span>
+                    </button>
+                    <button id="btnBatch" class="btn btn-outline" onclick="showCSVExcel()">
+                        <i class="fas fa-file-csv"></i> <span data-i18n="btn_batch">Analyse par Lot (Batch)</span>
+                    </button>
                 </div>
 
+                <!-- SECTION 1: PREDICTION INDIVIDUELLE -->
                 <div id="Predict_Single_Customer">
-                    {% if prediction is defined %}
-                    <div class="prediction-result {% if prediction == 1 %}prediction-churn{% else %}prediction-no-churn{% endif %}">
-                        {% if prediction == 1 %}
-                            <i class="fas fa-exclamation-triangle"></i> Ce client est susceptible de se désabonner !
-                        {% elif prediction == 0 %}
-                            <i class="fas fa-check-circle"></i> Le client est susceptible de rester fidèle.
-                        {% else %}
-                            {{ prediction|safe }}
-                        {% endif %}
+                    {% if result_data and result_data.churn_proba is defined %}
+                    <div class="result-card-container">
+                        <div class="result-card {% if result_data.prediction == 1 %}card-churn{% else %}card-no-churn{% endif %}">
+                            <div class="result-header">
+                                <div class="result-title-group">
+                                    <span class="risk-badge" id="riskBadge" style="background-color: {{ result_data.risk_color }}; color: white;"
+                                          data-fr="Niveau de Risque : {{ result_data.risk_level_fr }}"
+                                          data-en="Risk Level: {{ result_data.risk_level_en }}">
+                                        Niveau de Risque : {{ result_data.risk_level_fr }}
+                                    </span>
+                                    <h3>
+                                        {% if result_data.prediction == 1 %}
+                                            <i class="fas fa-exclamation-triangle"></i> <span data-i18n="res_churn_title">Client à Fort Risque de Churn</span>
+                                        {% else %}
+                                            <i class="fas fa-check-circle"></i> <span data-i18n="res_loyal_title">Client Susceptible de Rester Fidèle</span>
+                                        {% endif %}
+                                    </h3>
+                                </div>
+                                <div class="gauge-wrapper">
+                                    <canvas id="churnGauge"></canvas>
+                                    <div class="gauge-center">
+                                        <span class="gauge-pct">{{ result_data.churn_proba }}%</span>
+                                        <span class="gauge-sub" data-i18n="gauge_churn_risk">Risque Churn</span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="result-body">
+                                <div class="progress-bar-container">
+                                    <div class="progress-labels">
+                                        <span><i class="fas fa-shield-alt" style="color: #2e7d32;"></i> <span data-i18n="lbl_loyal_prob">Probabilité Fidélité :</span> <strong>{{ result_data.loyal_proba }}%</strong></span>
+                                        <span><i class="fas fa-fire" style="color: #e30613;"></i> <span data-i18n="lbl_churn_prob">Probabilité Churn :</span> <strong>{{ result_data.churn_proba }}%</strong></span>
+                                    </div>
+                                    <div class="custom-progress">
+                                        <div class="progress-fill loyal-fill" style="width: {{ result_data.loyal_proba }}%;"></div>
+                                        <div class="progress-fill churn-fill" style="width: {{ result_data.churn_proba }}%;"></div>
+                                    </div>
+                                </div>
+
+                                <div class="recommendation-box">
+                                    <div class="rec-title"><i class="fas fa-lightbulb"></i> <span data-i18n="rec_title">Action Métier Recommandée :</span></div>
+                                    <p id="recText" data-fr="{{ result_data.recommendation_fr }}" data-en="{{ result_data.recommendation_en }}">{{ result_data.recommendation }}</p>
+                                </div>
+                            </div>
+                        </div>
                     </div>
+                    {% elif prediction is defined %}
+                    <div class="prediction-result">{{ prediction|safe }}</div>
                     {% endif %}
 
                     <form id="prediction-form" action="/predict" method="post">
                         <div class="form-group">
-                            <label for="SeniorCitizen">Senior Citizen :</label>
+                            <label for="SeniorCitizen" data-i18n="lbl_senior">Senior Citizen (Retraité) :</label>
                             <select name="SeniorCitizen" id="SeniorCitizen" class="form-control">
-                                <option value="No">Non</option>
-                                <option value="Yes">Oui</option>
+                                <option value="No" data-i18n="opt_no">Non</option>
+                                <option value="Yes" data-i18n="opt_yes">Oui</option>
                             </select>
                         </div>
 
                         <div class="form-group">
-                            <label for="Dependents">Personnes à charge :</label>
+                            <label for="Dependents" data-i18n="lbl_dependents">Personnes à charge :</label>
                             <select name="Dependents" id="Dependents" class="form-control">
-                                <option value="No">Non</option>
-                                <option value="Yes">Oui</option>
+                                <option value="No" data-i18n="opt_no">Non</option>
+                                <option value="Yes" data-i18n="opt_yes">Oui</option>
                             </select>
                         </div>
 
                         <div class="form-group">
-                            <label for="tenure">Ancienneté (mois) :</label>
-                            <input type="number" min="0" step="any" class="form-control" name="tenure" id="tenure" required>
+                            <label for="tenure" data-i18n="lbl_tenure">Ancienneté (mois) :</label>
+                            <input type="number" min="0" step="any" class="form-control" name="tenure" id="tenure" placeholder="Ex: 12" required>
                         </div>
 
                         <div class="form-group">
-                            <label for="onlinesecurity">Sécurité en ligne :</label>
+                            <label for="onlinesecurity" data-i18n="lbl_security">Sécurité en ligne :</label>
                             <select name="onlinesecurity" id="onlinesecurity" class="form-control">
-                                <option value="No">Non</option>
-                                <option value="Yes">Oui</option>
-                                <option value="No internet service">Pas d'internet</option>
+                                <option value="No" data-i18n="opt_no">Non</option>
+                                <option value="Yes" data-i18n="opt_yes">Oui</option>
+                                <option value="No internet service" data-i18n="opt_no_internet">Pas d'internet</option>
                             </select>
                         </div>
 
                         <div class="form-group">
-                            <label for="onlinebackup">Sauvegarde en ligne :</label>
+                            <label for="onlinebackup" data-i18n="lbl_backup">Sauvegarde en ligne :</label>
                             <select name="onlinebackup" id="onlinebackup" class="form-control">
-                                <option value="No">Non</option>
-                                <option value="Yes">Oui</option>
-                                <option value="No internet service">Pas d'internet</option>
+                                <option value="No" data-i18n="opt_no">Non</option>
+                                <option value="Yes" data-i18n="opt_yes">Oui</option>
+                                <option value="No internet service" data-i18n="opt_no_internet">Pas d'internet</option>
                             </select>
                         </div>
 
                         <div class="form-group">
-                            <label for="DeviceProtection">Protection de l'appareil :</label>
+                            <label for="DeviceProtection" data-i18n="lbl_device">Protection de l'appareil :</label>
                             <select name="DeviceProtection" id="DeviceProtection" class="form-control">
-                                <option value="No">Non</option>
-                                <option value="Yes">Oui</option>
-                                <option value="No internet service">Pas d'internet</option>
+                                <option value="No" data-i18n="opt_no">Non</option>
+                                <option value="Yes" data-i18n="opt_yes">Oui</option>
+                                <option value="No internet service" data-i18n="opt_no_internet">Pas d'internet</option>
                             </select>
                         </div>
 
                         <div class="form-group">
-                            <label for="techsupport">Support technique :</label>
+                            <label for="techsupport" data-i18n="lbl_support">Support technique :</label>
                             <select name="techsupport" id="techsupport" class="form-control">
-                                <option value="No">Non</option>
-                                <option value="Yes">Oui</option>
-                                <option value="No internet service">Pas d'internet</option>
+                                <option value="No" data-i18n="opt_no">Non</option>
+                                <option value="Yes" data-i18n="opt_yes">Oui</option>
+                                <option value="No internet service" data-i18n="opt_no_internet">Pas d'internet</option>
                             </select>
                         </div>
 
                         <div class="form-group">
-                            <label for="contract">Contrat :</label>
+                            <label for="contract" data-i18n="lbl_contract">Type de Contrat :</label>
                             <select name="contract" id="contract" class="form-control">
-                                <option value="Month-to-month">Mensuel</option>
-                                <option value="One year">Un an</option>
-                                <option value="Two year">Deux ans</option>
+                                <option value="Month-to-month" data-i18n="opt_month">Mensuel (Month-to-month)</option>
+                                <option value="One year" data-i18n="opt_one_year">Un an (One year)</option>
+                                <option value="Two year" data-i18n="opt_two_year">Deux ans (Two year)</option>
                             </select>
                         </div>
 
                         <div class="form-group">
-                            <label for="monthlycharges">Charges mensuelles :</label>
-                            <input type="number" step="any" min="0" class="form-control" name="monthlycharges" id="monthlycharges" required>
+                            <label for="monthlycharges" data-i18n="lbl_monthly">Charges mensuelles (DH) :</label>
+                            <input type="number" step="any" min="0" class="form-control" name="monthlycharges" id="monthlycharges" placeholder="Ex: 70.5" required>
                         </div>
 
                         <div class="form-group">
-                            <label for="totalcharges">Charges totales :</label>
-                            <input type="number" step="any" min="0" class="form-control" name="totalcharges" id="totalcharges" required>
+                            <label for="totalcharges" data-i18n="lbl_total">Charges totales (DH) :</label>
+                            <input type="number" step="any" min="0" class="form-control" name="totalcharges" id="totalcharges" placeholder="Ex: 846.0" required>
                         </div>
 
                         <div class="full-width">
-                            <button type="submit" class="btn btn-primary">Prédire</button>
+                            <button type="submit" class="btn btn-primary" style="min-width: 200px;">
+                                <i class="fas fa-brain"></i> <span data-i18n="btn_predict">Calculer la Prédiction</span>
+                            </button>
                         </div>
                     </form>
                 </div>
 
+                <!-- SECTION 2: PREDICTION BATCH (CSV) -->
                 <div id="Predict_from_CSVExcel" style="display: none;">
                     <form action="/predict" method="post" enctype="multipart/form-data">
                         <div class="full-width">
                             <div class="upload-box" onclick="document.getElementById('file_csv').click()">
                                 <input type="file" name="file_csv" id="file_csv" accept=".csv, .xlsx, .xls" style="display: none">
                                 <i class="fas fa-cloud-upload-alt" style="font-size: 3rem; color: var(--mt-red);"></i>
-                                <p>Cliquez ou glissez un fichier ici (CSV ou Excel)</p>
-                                <div id="file-name">Aucun fichier sélectionné</div>
+                                <p style="font-weight: 600; margin-top: 10px;" data-i18n="upload_drag">Cliquez ou glissez un fichier CSV ici</p>
+                                <div id="file-name" style="color: #64748b; font-size: 0.85rem;" data-i18n="upload_none">Aucun fichier sélectionné</div>
                             </div>
                         </div>
                         <div class="full-width">
-                            <button type="submit" class="btn btn-primary">Lancer l'analyse batch</button>
+                            <button type="submit" class="btn btn-primary" style="min-width: 220px;">
+                                <i class="fas fa-cogs"></i> <span data-i18n="btn_run_batch">Lancer l'Analyse Batch</span>
+                            </button>
                         </div>
                     </form>
 
+                    {% if batch_stats %}
+                    <div class="batch-dashboard">
+                        <!-- KPI Cards Grid -->
+                        <div class="kpi-grid">
+                            <div class="kpi-card">
+                                <div class="kpi-icon icon-users"><i class="fas fa-users"></i></div>
+                                <div class="kpi-content">
+                                    <div class="kpi-val">{{ batch_stats.total }}</div>
+                                    <div class="kpi-lbl" data-i18n="kpi_analyzed">Clients Analysés</div>
+                                </div>
+                            </div>
+                            <div class="kpi-card kpi-danger">
+                                <div class="kpi-icon icon-churn"><i class="fas fa-user-slash"></i></div>
+                                <div class="kpi-content">
+                                    <div class="kpi-val">{{ batch_stats.churn_count }} <span class="kpi-pct">({{ batch_stats.churn_rate }}%)</span></div>
+                                    <div class="kpi-lbl" data-i18n="kpi_churn_risk">Clients en Risque Churn</div>
+                                </div>
+                            </div>
+                            <div class="kpi-card kpi-success">
+                                <div class="kpi-icon icon-loyal"><i class="fas fa-user-shield"></i></div>
+                                <div class="kpi-content">
+                                    <div class="kpi-val">{{ batch_stats.loyal_count }} <span class="kpi-pct">({{ batch_stats.loyal_rate }}%)</span></div>
+                                    <div class="kpi-lbl" data-i18n="kpi_loyal">Clients Fidèles</div>
+                                </div>
+                            </div>
+                            <div class="kpi-card kpi-warning">
+                                <div class="kpi-icon icon-money"><i class="fas fa-coins"></i></div>
+                                <div class="kpi-content">
+                                    <div class="kpi-val" id="kpi-mrr-val">{{ batch_stats.mrr_at_risk }}</div>
+                                    <div class="kpi-lbl" data-i18n="kpi_mrr_risk">Revenu Mensuel à Risque</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Charts Grid -->
+                        <div class="charts-grid">
+                            <div class="chart-box">
+                                <h4><i class="fas fa-chart-pie"></i> <span data-i18n="chart_global_title">Répartition Globale du Churn</span></h4>
+                                <div class="chart-wrapper">
+                                    <canvas id="batchDonutChart"></canvas>
+                                </div>
+                            </div>
+                            <div class="chart-box">
+                                <h4><i class="fas fa-chart-bar"></i> <span data-i18n="chart_contract_title">Churn par Type de Contrat</span></h4>
+                                <div class="chart-wrapper">
+                                    <canvas id="batchContractChart"></canvas>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    {% endif %}
+
                     {% if table %}
                     <div class="table-results">
-                        <div class="results-header" style="display: flex; justify-content: space-between; align-items: center; margin: 20px 0;">
-                            <h2 style="color: var(--mt-red); margin: 0;">Résultats de l'analyse</h2>
+                        <div class="results-header" style="display: flex; justify-content: space-between; align-items: center; margin: 20px 0; flex-wrap: wrap; gap: 10px;">
+                            <h2 style="color: var(--mt-red); margin: 0; font-size: 1.3rem;" data-i18n="table_results_title">Détail des Prédictions Individuelles</h2>
                             {% if download_available %}
                             <a href="/download" class="btn btn-outline" style="text-decoration: none;">
-                                <i class="fas fa-download"></i> Télécharger CSV
+                                <i class="fas fa-download"></i> <span data-i18n="btn_download_csv">Télécharger CSV avec Prédictions</span>
                             </a>
                             {% endif %}
                         </div>
@@ -169,13 +285,15 @@
     </div>
 
     <footer>
-        <p>&copy; 2024 Horizon Telecom - Département Data Science</p>
+        <p data-i18n="footer_text">&copy; 2024 Horizon Telecom - Direction Data Science & IA</p>
     </footer>
 
     <script>
         function toggleSections(showId, hideId) {
             const showEl = document.getElementById(showId);
             const hideEl = document.getElementById(hideId);
+            const btnSingle = document.getElementById('btnSingle');
+            const btnBatch = document.getElementById('btnBatch');
             
             hideEl.style.opacity = '0';
             setTimeout(() => {
@@ -184,10 +302,16 @@
                 setTimeout(() => {
                     showEl.style.opacity = '1';
                 }, 50);
-            }, 300);
+            }, 250);
             
+            if (showId === 'Predict_Single_Customer') {
+                btnSingle.className = 'btn btn-primary';
+                btnBatch.className = 'btn btn-outline';
+            } else {
+                btnSingle.className = 'btn btn-outline';
+                btnBatch.className = 'btn btn-primary';
+            }
             localStorage.setItem('showSection', showId);
-            localStorage.setItem('hideSection', hideId);
         }
 
         function showSingleCustomer() {
@@ -211,10 +335,12 @@
             document.getElementById('monthlycharges').value = data.MonthlyCharges;
             document.getElementById('totalcharges').value = data.TotalCharges;
             
-            // Visual feedback
             const items = document.querySelectorAll('.example-item');
             items.forEach(i => i.classList.remove('active'));
             element.classList.add('active');
+
+            // Smooth scroll to form
+            document.getElementById('prediction-form').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
         }
 
         document.getElementById('file_csv').addEventListener('change', function() {
@@ -223,26 +349,207 @@
         });
 
         document.addEventListener("DOMContentLoaded", function() {
-            // Apply badge styling to Churn Prediction column
+            // Apply badge styling to table predictions
             const cells = document.querySelectorAll('td');
             cells.forEach(cell => {
                 const text = cell.textContent.trim();
                 if (text === 'Churn') {
-                    cell.innerHTML = '<span class="status-badge status-churn">Churn</span>';
+                    cell.innerHTML = '<span class="status-badge status-churn"><i class="fas fa-exclamation-triangle"></i> <span class="badge-text" data-i18n="badge_churn">Churn</span></span>';
                     cell.classList.add('churn-cell');
                 } else if (text === 'Not Churn') {
-                    cell.innerHTML = '<span class="status-badge status-no-churn">Fidèle</span>';
+                    cell.innerHTML = '<span class="status-badge status-no-churn"><i class="fas fa-check"></i> <span class="badge-text" data-i18n="badge_loyal">Fidèle</span></span>';
                     cell.classList.add('churn-cell');
                 }
             });
 
-            let showSec = localStorage.getItem('showSection') || 'Predict_Single_Customer';
-            let hideSec = showSec === 'Predict_Single_Customer' ? 'Predict_from_CSVExcel' : 'Predict_Single_Customer';
+            // Initialize active tab from server or storage
+            let activeTab = "{{ active_tab|default('') }}";
+            let defaultSection = (activeTab === 'batch') ? 'Predict_from_CSVExcel' : (localStorage.getItem('showSection') || 'Predict_Single_Customer');
+            if (activeTab === 'batch') {
+                defaultSection = 'Predict_from_CSVExcel';
+            } else if (activeTab === 'single') {
+                defaultSection = 'Predict_Single_Customer';
+            }
+
+            let hideSection = (defaultSection === 'Predict_Single_Customer') ? 'Predict_from_CSVExcel' : 'Predict_Single_Customer';
+            document.getElementById(hideSection).style.display = 'none';
+            document.getElementById(defaultSection).style.display = 'block';
+            document.getElementById(defaultSection).style.opacity = '1';
+
+            const btnSingle = document.getElementById('btnSingle');
+            const btnBatch = document.getElementById('btnBatch');
+            if (defaultSection === 'Predict_Single_Customer') {
+                btnSingle.className = 'btn btn-primary';
+                btnBatch.className = 'btn btn-outline';
+            } else {
+                btnSingle.className = 'btn btn-outline';
+                btnBatch.className = 'btn btn-primary';
+            }
+
+            // 1. GAUGE CHART INITIALIZATION (Single Prediction)
+            {% if result_data and result_data.churn_proba is defined %}
+            const ctxGauge = document.getElementById('churnGauge');
+            if (ctxGauge) {
+                const churnProba = {{ result_data.churn_proba }};
+                const loyalProba = {{ result_data.loyal_proba }};
+                const riskColor = '{{ result_data.risk_color }}';
+                new Chart(ctxGauge, {
+                    type: 'doughnut',
+                    data: {
+                        datasets: [{
+                            data: [churnProba, loyalProba],
+                            backgroundColor: [riskColor, '#edf2f7'],
+                            borderWidth: 0
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        cutout: '74%',
+                        circumference: 220,
+                        rotation: 250,
+                        plugins: {
+                            tooltip: { enabled: false },
+                            legend: { display: false }
+                        },
+                        animation: {
+                            animateRotate: true,
+                            duration: 1200
+                        }
+                    }
+                });
+            }
+            {% endif %}
+
+            // 2. BATCH CHARTS INITIALIZATION
+            {% if batch_stats %}
+            const currentLang = localStorage.getItem('preferred_lang') || 'fr';
             
-            // Initial setup without transition
-            document.getElementById(hideSec).style.display = 'none';
-            document.getElementById(showSec).style.display = 'block';
-            document.getElementById(showSec).style.opacity = '1';
+            // A. Donut Chart
+            const ctxDonut = document.getElementById('batchDonutChart');
+            if (ctxDonut) {
+                window.donutChartInstance = new Chart(ctxDonut, {
+                    type: 'doughnut',
+                    data: {
+                        labels: [
+                            translations[currentLang].chart_loyal_label, 
+                            translations[currentLang].chart_churn_label
+                        ],
+                        datasets: [{
+                            data: [{{ batch_stats.loyal_count }}, {{ batch_stats.churn_count }}],
+                            backgroundColor: ['#2e7d32', '#e30613'],
+                            borderWidth: 2,
+                            borderColor: '#ffffff',
+                            hoverOffset: 6
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        cutout: '65%',
+                        plugins: {
+                            legend: {
+                                position: 'bottom',
+                                labels: { boxWidth: 14, font: { size: 12, family: "'Segoe UI', sans-serif" } }
+                            },
+                            tooltip: {
+                                callbacks: {
+                                    label: function(context) {
+                                        const total = {{ batch_stats.total }};
+                                        const val = context.parsed;
+                                        const pct = ((val / total) * 100).toFixed(1);
+                                        return ` ${context.label}: ${val} (${pct}%)`;
+                                    }
+                                }
+                            }
+                        },
+                        animation: {
+                            animateScale: true,
+                            duration: 1000
+                        }
+                    }
+                });
+            }
+
+            // B. Bar Chart by Contract
+            const ctxContract = document.getElementById('batchContractChart');
+            if (ctxContract) {
+                window.contractChartInstance = new Chart(ctxContract, {
+                    type: 'bar',
+                    data: {
+                        labels: [
+                            translations[currentLang].contract_m,
+                            translations[currentLang].contract_1y,
+                            translations[currentLang].contract_2y
+                        ],
+                        datasets: [
+                            {
+                                label: translations[currentLang].chart_loyal_label,
+                                data: {{ batch_stats.loyal_by_contract | tojson }},
+                                backgroundColor: '#81c784',
+                                borderRadius: 6
+                            },
+                            {
+                                label: translations[currentLang].chart_churn_label,
+                                data: {{ batch_stats.churn_by_contract | tojson }},
+                                backgroundColor: '#e53935',
+                                borderRadius: 6
+                            }
+                        ]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        scales: {
+                            x: { grid: { display: false } },
+                            y: { beginAtZero: true, grid: { color: '#f1f5f9' }, ticks: { precision: 0 } }
+                        },
+                        plugins: {
+                            legend: {
+                                position: 'bottom',
+                                labels: { boxWidth: 14, font: { size: 12, family: "'Segoe UI', sans-serif" } }
+                            }
+                        },
+                        animation: {
+                            duration: 1000
+                        }
+                    }
+                });
+            }
+            {% endif %}
+        });
+
+        // Listen for language changes to update charts dynamically
+        window.addEventListener('languageChanged', function(e) {
+            const lang = e.detail.lang;
+            if (window.donutChartInstance) {
+                window.donutChartInstance.data.labels = [
+                    translations[lang].chart_loyal_label, 
+                    translations[lang].chart_churn_label
+                ];
+                window.donutChartInstance.update();
+            }
+
+            if (window.contractChartInstance) {
+                window.contractChartInstance.data.labels = [
+                    translations[lang].contract_m,
+                    translations[lang].contract_1y,
+                    translations[lang].contract_2y
+                ];
+                window.contractChartInstance.data.datasets[0].label = translations[lang].chart_loyal_label;
+                window.contractChartInstance.data.datasets[1].label = translations[lang].chart_churn_label;
+                window.contractChartInstance.update();
+            }
+
+            // Update MRR unit
+            const mrrEl = document.getElementById('kpi-mrr-val');
+            if (mrrEl) {
+                if (lang === 'en') {
+                    mrrEl.textContent = mrrEl.textContent.replace('DH', 'MAD');
+                } else {
+                    mrrEl.textContent = mrrEl.textContent.replace('MAD', 'DH');
+                }
+            }
         });
     </script>
 </body>

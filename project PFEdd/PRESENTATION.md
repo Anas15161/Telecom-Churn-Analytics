@@ -1,5 +1,5 @@
 # 📊 Présentation : Prédiction du Churn Telecom
-**Horizon Telecom - Projet de Fin d'Études**
+**Horizon Telecom - Solution Machine Learning & Data Science**
 
 ---
 
@@ -32,17 +32,17 @@
 
 ---
 
-## 🛠️ Slide 5 : Préparation & Nettoyage
-- **Conversion :** Transformation des charges en format numérique.
-- **Encodage :** Label Encoding pour les variables catégorielles.
-- **Normalisation :** StandardScaler pour uniformiser les échelles.
+## 🛠️ Slide 5 : Séparation & Préparation (Sans Fuite de Données)
+- **Split préalable :** `train_test_split` stratifié **80 % Train / 20 % Test isolé (1 409 clients)** avant toute transformation.
+- **Encodage & Sélection :** `LabelEncoder` et `SelectKBest` (10 variables) ajustés sur le **Train uniquement**.
+- **Normalisation :** `StandardScaler` ajusté sur les variables numériques du **Train uniquement**.
 
 ---
 
 ## ⚖️ Slide 6 : Gestion du Déséquilibre
-- **Technique :** Utilisation de **SMOTEENN**.
-- **Méthode :** Suréchantillonnage (SMOTE) + Nettoyage (ENN).
-- **Résultat :** Amélioration radicale de la détection de la classe "Churn".
+- **Technique :** Utilisation de **SMOTEENN sur le jeu d'entraînement uniquement**.
+- **Méthode :** Suréchantillonnage (SMOTE) + Nettoyage (ENN), sans jamais toucher au jeu de test isolé (20 %).
+- **Résultat :** Le rappel (*Recall*) sur la classe "Churn" passe de **49,2 %** (baseline) à **78,9 %**.
 
 ---
 
@@ -55,11 +55,12 @@
 
 ---
 
-## 📈 Slide 8 : Résultats & Performances
-- **Précision globale :** ~93%.
-- **F1-Score :** ~94%.
-- **ROC AUC :** 0.96.
-- Modèle robuste et généralisable.
+## 📈 Slide 8 : Résultats & Performances (Test isolé 20 %, n = 1 409)
+- **Recall Churn :** **78,9 %** (contre 49,2 % sans SMOTEENN).
+- **Accuracy :** **74,0 %** avec SMOTEENN (79,5 % en baseline sans rééchantillonnage).
+- **F1-Score (Churn) :** **61,7 %**.
+- **ROC AUC :** **0,83** (0,834 ± 0,012 en validation croisée 5-fold sans fuite).
+- Évaluation rigoureuse **sans fuite de données**.
 
 ---
 

@@ -14,25 +14,26 @@ Le **Churn** (taux d'attrition) représente un défi financier majeur dans le se
 
 L'objectif de ce projet est de :
 1. Analyser les facteurs déterminants menant à la résiliation des clients.
-2. Concevoir un modèle prédictif hautement précis (Target F1-Score > 90%).
+2. Concevoir un modèle prédictif fiable **sans fuite de données**, optimisé pour maximiser la détection des clients sur le départ (**Recall Churn**) malgré le déséquilibre des classes.
 3. Mettre à disposition des décideurs une **interface Web moderne et interactive** pour tester les profils de clients en temps réel (unitaire ou par lot).
 
 ---
 
-## ⚙️ Architecture & Pipeline de Données
+## ⚙️ Architecture & Pipeline de Données (Zéro Fuite de Données)
 
-Le projet respecte la méthodologie standard **CRISP-DM**. Voici le flux de traitement des données :
+Le projet respecte la méthodologie standard **CRISP-DM** et une séparation stricte **avant** tout prétraitement :
 
 ```mermaid
 flowchart TD
     A[Dataset Brut Kaggle: 7 043 Clients] --> B[Exploration & Nettoyage des Données - EDA]
-    B --> C[Ingénierie des Variables & Encodage]
-    C --> D[Normalisation & Standardisation - StandardScaler]
-    D --> E[Sélection des Variables K-Best]
-    E --> F[Équilibrage de Classe - SMOTEENN]
-    F --> G[Entraînement des Modèles & Hyper-tuning]
-    G --> H{Sélection du Champion}
-    H -->|Random Forest: 95.9%| I[Sauvegarde du Modèle - Pickle]
+    B --> C["Split Stratifié Préalable (train_test_split 80% / 20%)"]
+    C --> D1["Train (80% - 5 634): LabelEncoder + SelectKBest + StandardScaler (fit)"]
+    C --> D2["Test Isolé (20% - 1 409): Transform uniquement (intact)"]
+    D1 --> E["Équilibrage SMOTEENN sur Train uniquement"]
+    E --> F[Entraînement des Modèles & Validation Croisée 5-Fold sans fuite]
+    D2 --> G{Évaluation sur Test Isolé 20%}
+    F --> G
+    G -->|"Random Forest: Recall 78.9% | ROC-AUC 0.833"| I[Sauvegarde du Modèle - Pickle]
     I --> J[Serveur Web Flask API]
     J --> K[Interface Web HTML5/CSS3/JS]
     K --> L[Prédiction Unitaire & Analyse Batch]
@@ -52,36 +53,39 @@ flowchart TD
 
 ## 📊 Performances du Modèle
 
-Nous avons entraîné et comparé 5 modèles de Machine Learning sur un jeu de test (20%). Pour résoudre le fort déséquilibre de classe initial (74% vs 26%), la technique **SMOTEENN** (combinaison de SMOTE et d'Edited Nearest Neighbors) a été appliquée.
+Nous avons entraîné et comparé 5 modèles de Machine Learning sur un **jeu de test isolé de 20 % (1 409 clients réels)**, après avoir séparé les données **avant** tout prétraitement. Pour corriger le déséquilibre de classe initial (73,5 % fidèles vs 26,5 % churn), **SMOTEENN** a été appliqué **uniquement sur le jeu d'entraînement (80 %)** afin d'éviter toute fuite de données :
 
-### Tableau Comparatif des Modèles
+* **Sans SMOTEENN (Baseline Random Forest sur test isolé) :** Exactitude **79,49 %**, Précision **65,02 %**, Recall Churn **49,20 %**, F1-Score **56,01 %**, ROC-AUC **0,8362**.
+* **Avec SMOTEENN sur le Train uniquement (Random Forest déployé) :** Recall Churn **78,88 %** (+29,7 pts), Exactitude **73,95 %**, F1-Score **61,65 %**, ROC-AUC **0,8332** (confirmé en validation croisée 5-fold sans fuite : ROC-AUC **0,8343 ± 0,0119**).
 
-| Modèle | Exactitude (Accuracy) | Rappel (Recall) | Précision (Precision) | F1-Score | ROC AUC | Indice Kappa |
+### Tableau Comparatif des Modèles (Test isolé 20 %, n = 1 409 — SMOTEENN sur Train uniquement)
+
+| Modèle | Exactitude (Accuracy) | Rappel Churn (Recall) | Précision (Precision) | F1-Score | ROC AUC | Indice Kappa |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: |
-| Régression Logistique | 90.99% | 93.86% | 89.09% | 91.41% | 0.9093 | 0.8195 |
-| Arbre de Décision | 94.37% | 94.80% | 94.21% | 94.51% | 0.9436 | 0.8873 |
-| **Random Forest (Champion)** | **95.90%** | **97.17%** | **94.92%** | **96.03%** | **0.9587** | **0.9179** |
-| SVM (Noyau Linéaire) | 91.55% | 94.02% | 89.91% | 91.92% | 0.9150 | 0.8308 |
-| Gradient Boosting | 95.90% | 96.54% | 95.48% | 96.01% | 0.9588 | 0.9179 |
+| Régression Logistique | 71,89 % | 82,89 % | 48,29 % | 61,02 % | 0,8324 | 0,4135 |
+| Arbre de Décision | 72,75 % | 81,28 % | 49,19 % | 61,29 % | 0,8176 | 0,4216 |
+| **Random Forest (Champion)** | **73,95 %** | **78,88 %** | **50,60 %** | **61,65 %** | **0,8332** | **0,4332** |
+| SVM (Noyau Linéaire) | 72,18 % | 80,48 % | 48,55 % | 60,56 % | 0,8303 | 0,4104 |
+| Gradient Boosting | 72,46 % | 80,75 % | 48,87 % | 60,89 % | 0,8367 | 0,4156 |
 
 ### Visualisations clés
 
 <p align="center">
   <img src="images/figure14_confusion_matrices.png" alt="Matrices de Confusion" width="700">
-  <br><i>Figure 1 : Matrices de Confusion des modèles évalués</i>
+  <br><i>Figure 1 : Matrices de Confusion des modèles évalués sur le jeu de test isolé (20 %, n = 1 409)</i>
 </p>
 
 ### Facteurs Influents (Feature Importance)
 
-La matrice de corrélation et l'importance des variables montrent que les facteurs critiques du désabonnement sont :
-1. **Type de contrat :** Les abonnements au mois le mois sont extrêmement corrélés positivement au churn.
-2. **Ancienneté (Tenure) :** Plus un client est installé chez l'opérateur, plus sa fidélité est élevée.
-3. **Frais Mensuels :** Les charges financières élevées poussent les utilisateurs vers la concurrence.
-4. **Services Additionnels :** L'absence d'assistance technique et de sécurité Internet multiplie le risque d'attrition.
+L'importance des variables extraite du modèle Random Forest montre que les facteurs critiques du désabonnement sont :
+1. **Type de contrat (`Contract`, 32,2 %) :** Les abonnements au mois le mois sont fortement exposés au churn.
+2. **Ancienneté (`tenure`, 14,5 %) :** Plus un client est installé chez l'opérateur, plus sa fidélité est élevée.
+3. **Support & Sécurité (`TechSupport` 13,2 %, `OnlineSecurity` 11,3 %) :** L'absence d'assistance technique et de sécurité en ligne augmente le risque de départ.
+4. **Charges (`MonthlyCharges` 11,1 %, `TotalCharges` 9,0 %) :** Les frais mensuels élevés incitent les utilisateurs à comparer la concurrence.
 
 <p align="center">
-  <img src="images/figure17_facteurs_determinants.png" alt="Matrice de Corrélation" width="700">
-  <br><i>Figure 2 : Matrice de corrélation des variables clés du dataset</i>
+  <img src="images/figure17_facteurs_determinants.png" alt="Importance des Variables Random Forest" width="700">
+  <br><i>Figure 2 : Facteurs déterminants du Churn (Feature Importance du Random Forest)</i>
 </p>
 
 ---

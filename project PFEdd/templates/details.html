@@ -7,12 +7,14 @@
     <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
     <link rel="icon" href="{{ url_for('static', filename='icon.png') }}">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <!-- Internationalization Script -->
+    <script src="{{ url_for('static', filename='i18n.js') }}"></script>
     <style>
         .doc-container {
             max-width: 1200px;
             margin: 0 auto;
             display: grid;
-            grid-template-columns: 250px 1fr;
+            grid-template-columns: 260px 1fr;
             gap: 40px;
             padding: 40px 20px;
         }
@@ -21,7 +23,7 @@
             top: 40px;
             height: fit-content;
             background: white;
-            padding: 20px;
+            padding: 24px;
             border-radius: 12px;
             box-shadow: var(--shadow);
         }
@@ -117,112 +119,128 @@
     <div class="doc-container">
         <nav class="doc-nav">
             <div style="text-align: center; margin-bottom: 20px;">
-                <img src="{{ url_for('static', filename='horizon_logo.png') }}" alt="Logo" style="max-width: 120px;">
+                <img src="{{ url_for('static', filename='horizon_logo.png') }}" alt="Logo" style="max-width: 130px; margin-bottom: 15px;">
+                <!-- Language Switcher in Sidebar -->
+                <div class="lang-switcher" style="margin-bottom: 15px;">
+                    <button type="button" class="lang-btn active" data-lang="fr" onclick="setLanguage('fr')">FR</button>
+                    <button type="button" class="lang-btn" data-lang="en" onclick="setLanguage('en')">EN</button>
+                </div>
             </div>
             <ul>
-                <li><a href="#intro" class="active"><i class="fas fa-info-circle"></i> Introduction</a></li>
-                <li><a href="#data"><i class="fas fa-database"></i> Analyse des Données</a></li>
-                <li><a href="#prep"><i class="fas fa-tools"></i> Prétraitement</a></li>
-                <li><a href="#balance"><i class="fas fa-balance-scale"></i> Équilibrage (SMOTE)</a></li>
-                <li><a href="#models"><i class="fas fa-brain"></i> Modélisation</a></li>
-                <li><a href="#results"><i class="fas fa-chart-line"></i> Résultats Finaux</a></li>
+                <li><a href="#intro" class="active"><i class="fas fa-info-circle"></i> <span data-i18n="nav_intro">Introduction</span></a></li>
+                <li><a href="#data"><i class="fas fa-database"></i> <span data-i18n="nav_data">Analyse des Données</span></a></li>
+                <li><a href="#prep"><i class="fas fa-tools"></i> <span data-i18n="nav_prep">Prétraitement</span></a></li>
+                <li><a href="#balance"><i class="fas fa-balance-scale"></i> <span data-i18n="nav_balance">Équilibrage (SMOTE)</span></a></li>
+                <li><a href="#models"><i class="fas fa-brain"></i> <span data-i18n="nav_models">Modélisation</span></a></li>
+                <li><a href="#results"><i class="fas fa-chart-line"></i> <span data-i18n="nav_results">Résultats Finaux</span></a></li>
             </ul>
+            <div style="margin-top: 25px; text-align: center; display: flex; flex-direction: column; gap: 8px;">
+                <a href="/presentation" class="btn btn-primary" style="text-decoration: none; width: 100%; display: block; box-sizing: border-box; font-size: 0.8rem; padding: 8px 12px;">
+                    <i class="fas fa-chalkboard-teacher"></i> <span data-i18n="nav_presentation">Présentation du Projet</span>
+                </a>
+                <a href="/comparaison" class="btn btn-outline" style="text-decoration: none; width: 100%; display: block; box-sizing: border-box; font-size: 0.8rem; padding: 8px 12px;">
+                    <i class="fas fa-chart-bar"></i> <span data-i18n="nav_model_comp">Comparatif Modèles</span>
+                </a>
+            </div>
         </nav>
 
         <main class="doc-content">
             <section id="intro">
-                <span class="step-badge">Phase 1</span>
-                <h2>Introduction du Projet</h2>
-                <p>Ce projet vise à prédire le taux de désabonnement (Churn) des clients de Horizon Telecom en utilisant des techniques avancées d'apprentissage automatique. L'objectif est d'identifier les profils à risque pour permettre des actions de fidélisation proactives.</p>
+                <span class="step-badge" data-i18n="phase_1">Phase 1</span>
+                <h2 data-i18n="intro_title">Introduction du Projet</h2>
+                <p data-i18n="intro_desc">Ce projet vise à prédire le taux de désabonnement (Churn) des clients de Horizon Telecom en utilisant des techniques avancées d'apprentissage automatique. L'objectif est d'identifier les profils à risque pour permettre des actions de fidélisation proactives.</p>
                 <div class="metrics-grid">
                     <div class="metric-card">
                         <div class="metric-value">7,043</div>
-                        <div class="metric-label">Lignes de données</div>
+                        <div class="metric-label" data-i18n="kpi_lines">Lignes de données</div>
                     </div>
                     <div class="metric-card">
                         <div class="metric-value">21</div>
-                        <div class="metric-label">Variables initiales</div>
+                        <div class="metric-label" data-i18n="kpi_vars">Variables initiales</div>
                     </div>
                     <div class="metric-card">
                         <div class="metric-value">Random Forest</div>
-                        <div class="metric-label">Algorithme Principal</div>
+                        <div class="metric-label" data-i18n="kpi_main_algo">Algorithme Principal</div>
                     </div>
                 </div>
             </section>
 
             <section id="data">
-                <span class="step-badge">Phase 2</span>
-                <h2>Exploration & Nettoyage</h2>
-                <p>Analyse approfondie de la structure des données et traitement des valeurs manquantes. La colonne <code>TotalCharges</code> a été convertie en format numérique et les espaces vides ont été gérés.</p>
+                <span class="step-badge" data-i18n="phase_2">Phase 2</span>
+                <h2 data-i18n="data_title">Exploration & Nettoyage</h2>
+                <p data-i18n="data_desc_1" data-i18n-html="true">Analyse approfondie de la structure des données et traitement des valeurs manquantes. La colonne <code>TotalCharges</code> a été convertie en format numérique et les espaces vides ont été gérés.</p>
                 <div class="code-block">
 # Conversion de TotalCharges et suppression des IDs
 df['TotalCharges'] = pd.to_numeric(df['TotalCharges'], errors='coerce')
 df.dropna(inplace=True)
 df.drop('customerID', axis=1, inplace=True)
                 </div>
-                <p>Nous avons observé un déséquilibre des classes : environ 26% de Churn contre 74% de clients fidèles.</p>
+                <p data-i18n="data_desc_2">Nous avons observé un déséquilibre des classes : environ 26% de Churn contre 74% de clients fidèles.</p>
             </section>
 
             <section id="prep">
-                <span class="step-badge">Phase 3</span>
-                <h2>Prétraitement & Pipeline</h2>
-                <p>Utilisation de <code>LabelEncoder</code> pour les variables catégorielles et <code>StandardScaler</code> pour la normalisation des données numériques (Tenure, Charges).</p>
+                <span class="step-badge" data-i18n="phase_3">Phase 3</span>
+                <h2 data-i18n="prep_title">Prétraitement & Pipeline (Sans Fuite de Données)</h2>
+                <p data-i18n="prep_desc_1" data-i18n-html="true">Séparation préalable <code>train_test_split</code> (80 % / 20 % stratifié) <strong>avant</strong> tout prétraitement. <code>LabelEncoder</code>, <code>SelectKBest</code> et <code>StandardScaler</code> sont ajustés (<code>fit</code>) uniquement sur le jeu d'entraînement, puis appliqués (<code>transform</code>) au jeu de test isolé.</p>
                 <div class="code-block">
+X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.2, stratify=y, random_state=42)
 scaler = StandardScaler()
 numeric_cols = ['tenure', 'MonthlyCharges', 'TotalCharges']
-df[numeric_cols] = scaler.fit_transform(df[numeric_cols])
+X_train[numeric_cols] = scaler.fit_transform(X_train[numeric_cols])
+X_test[numeric_cols] = scaler.transform(X_test[numeric_cols])
                 </div>
-                <p>Les 10 caractéristiques les plus pertinentes ont été sélectionnées via <code>SelectKBest</code>.</p>
+                <p data-i18n="prep_desc_2" data-i18n-html="true">Les 10 caractéristiques les plus pertinentes ont été sélectionnées via <code>SelectKBest</code> sur le jeu d'entraînement uniquement.</p>
             </section>
 
             <section id="balance">
-                <span class="step-badge">Phase 4</span>
-                <h2>Équilibrage avec SMOTEENN</h2>
-                <p>Pour corriger le déséquilibre des classes, nous avons appliqué la technique SMOTEENN (Combining SMOTE and Edited Nearest Neighbors), ce qui a considérablement amélioré le rappel (Recall) pour la classe minoritaire.</p>
+                <span class="step-badge" data-i18n="phase_4">Phase 4</span>
+                <h2 data-i18n="balance_title">Équilibrage avec SMOTEENN (Train uniquement)</h2>
+                <p data-i18n="balance_desc">Pour corriger le déséquilibre des classes sans fuite de données, SMOTEENN est appliqué exclusivement sur le jeu d'entraînement (X_train, y_train). Le jeu de test isolé (20 %, 1 409 clients) reste intact afin de garantir une évaluation réaliste, faisant passer le rappel (Recall) Churn de 49.2% à 78.9%.</p>
                 <div class="code-block">
 from imblearn.combine import SMOTEENN
-smote_enn = SMOTEENN()
-X_resampled, y_resampled = smote_enn.fit_resample(X, y)
+smote_enn = SMOTEENN(random_state=42)
+X_train_res, y_train_res = smote_enn.fit_resample(X_train, y_train)
+# X_test et y_test ne sont jamais rééchantillonnés
                 </div>
             </section>
 
             <section id="models">
-                <span class="step-badge">Phase 5</span>
-                <h2>Comparaison des Modèles</h2>
-                <p>Plusieurs algorithmes ont été testés et optimisés via <code>RandomizedSearchCV</code> :</p>
+                <span class="step-badge" data-i18n="phase_5">Phase 5</span>
+                <h2 data-i18n="models_title">Comparaison des Modèles</h2>
+                <p data-i18n="models_desc" data-i18n-html="true">Plusieurs algorithmes ont été testés et optimisés via <code>RandomizedSearchCV</code> :</p>
                 <ul>
-                    <li><strong>Logistic Regression :</strong> Modèle de base (Baseline).</li>
-                    <li><strong>Decision Tree :</strong> Bonne interprétabilité mais tendance au surapprentissage.</li>
-                    <li><strong>Random Forest :</strong> Meilleur compromis entre précision et généralisation.</li>
-                    <li><strong>Gradient Boosting :</strong> Hautes performances mais plus lent à entraîner.</li>
+                    <li data-i18n="model_li_1" data-i18n-html="true"><strong>Logistic Regression :</strong> Modèle de base (Baseline).</li>
+                    <li data-i18n="model_li_2" data-i18n-html="true"><strong>Decision Tree :</strong> Bonne interprétabilité mais tendance au surapprentissage.</li>
+                    <li data-i18n="model_li_3" data-i18n-html="true"><strong>Random Forest :</strong> Meilleur compromis entre précision et généralisation.</li>
+                    <li data-i18n="model_li_4" data-i18n-html="true"><strong>Gradient Boosting :</strong> Hautes performances mais plus lent à entraîner.</li>
                 </ul>
             </section>
 
             <section id="results">
-                <span class="step-badge">Phase 6</span>
-                <h2>Résultats & Conclusion</h2>
-                <p>Le modèle final (Random Forest) atteint des scores de performance exceptionnels après équilibrage.</p>
+                <span class="step-badge" data-i18n="phase_6">Phase 6</span>
+                <h2 data-i18n="results_title">Résultats & Conclusion</h2>
+                <p data-i18n="results_desc_1">Évalué sans fuite de données sur un jeu de test isolé (20 %, 1 409 clients), le modèle Random Forest atteint un rappel Churn de 78.9% (contre 49.2% sans SMOTEENN) et un ROC-AUC de 0.83.</p>
                 <div class="metrics-grid">
                     <div class="metric-card">
-                        <div class="metric-value">~93%</div>
-                        <div class="metric-label">Accuracy Score</div>
+                        <div class="metric-value">74.0%</div>
+                        <div class="metric-label">Accuracy (79.5% baseline)</div>
                     </div>
                     <div class="metric-card">
-                        <div class="metric-value">~94%</div>
-                        <div class="metric-label">F1-Score</div>
+                        <div class="metric-value">78.9%</div>
+                        <div class="metric-label">Recall Churn (vs 49.2%)</div>
                     </div>
                     <div class="metric-card">
-                        <div class="metric-value">0.96</div>
-                        <div class="metric-label">ROC AUC</div>
+                        <div class="metric-value">0.83</div>
+                        <div class="metric-label">ROC AUC (Test isolé 20%)</div>
                     </div>
                 </div>
-                <p>Le modèle est sauvegardé sous format <code>.pkl</code> pour une utilisation en temps réel dans cette application Flask.</p>
+                <p data-i18n="results_desc_2" data-i18n-html="true">Le modèle est sauvegardé sous format <code>.pkl</code> pour une utilisation en temps réel dans cette application Flask.</p>
             </section>
         </main>
     </div>
 
     <div class="back-link">
-        <a href="/" class="btn btn-primary"><i class="fas fa-home"></i> Retour à l'App</a>
+        <a href="/" class="btn btn-primary"><i class="fas fa-home"></i> <span data-i18n="nav_back_app">Retour à l'App</span></a>
     </div>
 
     <script>
@@ -242,7 +260,7 @@ X_resampled, y_resampled = smote_enn.fit_resample(X, y)
 
             navLinks.forEach(link => {
                 link.classList.remove('active');
-                if (link.getAttribute('href').includes(current)) {
+                if (link.getAttribute('href') && link.getAttribute('href').includes(current)) {
                     link.classList.add('active');
                 }
             });

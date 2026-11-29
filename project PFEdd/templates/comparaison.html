@@ -7,6 +7,10 @@
     <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
     <link rel="icon" href="{{ url_for('static', filename='icon.png') }}">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <!-- Chart.js CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- Internationalization Script -->
+    <script src="{{ url_for('static', filename='i18n.js') }}"></script>
     <style>
         .comp-container { max-width: 1100px; margin: 40px auto; padding: 0 20px; }
         .model-card { 
@@ -51,33 +55,63 @@
 </head>
 <body>
     <div class="comp-container">
-        <header class="header" style="background: white; padding: 20px; border-radius: 15px; margin-bottom: 40px;">
-            <img src="{{ url_for('static', filename='horizon_logo.png') }}" alt="Horizon Telecom Logo" class="logo">
-            <h1>Analyse Comparative des Modèles</h1>
-            <p>Pourquoi avons-nous testé ces algorithmes et lequel est le plus adapté ?</p>
+        <header class="header" style="background: white; padding: 25px; border-radius: 15px; margin-bottom: 30px;">
+            <div style="display: flex; justify-content: space-between; align-items: center; width: 100%; flex-wrap: wrap; gap: 15px;">
+                <img src="{{ url_for('static', filename='horizon_logo.png') }}" alt="Horizon Telecom Logo" class="logo" style="margin: 0;">
+                <div class="header-actions">
+                    <div class="lang-switcher">
+                        <button type="button" class="lang-btn active" data-lang="fr" onclick="setLanguage('fr')">FR</button>
+                        <button type="button" class="lang-btn" data-lang="en" onclick="setLanguage('en')">EN</button>
+                    </div>
+                    <a href="/presentation" class="btn btn-outline"><i class="fas fa-chalkboard-teacher"></i> <span data-i18n="nav_presentation">Présentation du Projet</span></a>
+                    <a href="/" class="btn btn-primary"><i class="fas fa-home"></i> <span data-i18n="nav_back_app">Retour à l'App</span></a>
+                </div>
+            </div>
+            <h1 data-i18n="comp_title" style="margin-top: 15px;">Analyse Comparative des Modèles</h1>
+            <p data-i18n="comp_subtitle" style="color: #64748b; margin-top: 5px;">Évaluation empirique des algorithmes de Machine Learning pour la prédiction du Churn</p>
         </header>
+
+        <!-- BENCHMARK CHART SECTION -->
+        <div class="model-card" style="border-left-color: #2c3e50; border-left-width: 6px;">
+            <div class="model-header">
+                <i class="fas fa-chart-bar" style="color: #2c3e50;"></i>
+                <h2 data-i18n="benchmark_title">Benchmark des Performances Algorithmiques</h2>
+            </div>
+            <p data-i18n="benchmark_desc" data-i18n-html="true">Comparaison des modèles entraînés après équilibrage par <strong>SMOTEENN sur le jeu d'entraînement uniquement</strong> et évalués <strong>sans fuite de données sur un jeu de test isolé (20 %, n = 1 409)</strong>. Pour la rétention client, le <strong>Recall Churn</strong> (capacité à détecter les clients sur le départ) et le <strong>ROC-AUC</strong> sont les critères clés.</p>
+            
+            <div style="position: relative; height: 350px; margin: 25px 0 15px;">
+                <canvas id="benchmarkChart"></canvas>
+            </div>
+            
+            <div style="display: flex; justify-content: space-around; flex-wrap: wrap; gap: 15px; margin-top: 20px; background: #f8fafc; padding: 15px; border-radius: 10px; font-size: 0.9rem;">
+                <div><i class="fas fa-trophy" style="color: #f59e0b;"></i> <strong data-i18n="kpi_champion">Champion :</strong> Random Forest</div>
+                <div><i class="fas fa-bullseye" style="color: #2e7d32;"></i> <strong data-i18n="kpi_recall">Recall Churn :</strong> 78.9%</div>
+                <div><i class="fas fa-chart-line" style="color: #1976d2;"></i> <strong data-i18n="kpi_roc">ROC-AUC :</strong> 0.83</div>
+                <div><i class="fas fa-balance-scale" style="color: #e30613;"></i> <strong data-i18n="kpi_f1">F1-Score :</strong> 61.7%</div>
+            </div>
+        </div>
 
         <!-- Modèle 1 -->
         <div class="model-card">
-            <span class="tag tag-baseline">Modèle Linéaire</span>
+            <span class="tag tag-baseline" data-i18n="tag_baseline">Modèle Linéaire</span>
             <div class="model-header">
                 <i class="fas fa-chart-line"></i>
-                <h2>Régression Logistique</h2>
+                <h2 data-i18n="model_lr_title">Régression Logistique</h2>
             </div>
-            <p>Utilisée comme <strong>Baseline</strong>. C'est le point de départ idéal pour comprendre la relation linéaire entre les variables et le churn.</p>
+            <p data-i18n="model_lr_desc" data-i18n-html="true">Utilisée comme <strong>Baseline</strong>. C'est le point de départ idéal pour comprendre la relation linéaire entre les variables et le churn.</p>
             <div class="comparison-grid">
                 <div class="pros">
-                    <h4><i class="fas fa-check-circle"></i> Avantages</h4>
+                    <h4><i class="fas fa-check-circle"></i> <span data-i18n="h_pros">Avantages</span></h4>
                     <ul>
-                        <li>Simple et rapide à entraîner.</li>
-                        <li>Interprétation directe des coefficients.</li>
+                        <li data-i18n="lr_pro_1">Simple et rapide à entraîner.</li>
+                        <li data-i18n="lr_pro_2">Interprétation directe des coefficients.</li>
                     </ul>
                 </div>
                 <div class="cons">
-                    <h4><i class="fas fa-times-circle"></i> Inconvénients</h4>
+                    <h4><i class="fas fa-times-circle"></i> <span data-i18n="h_cons">Inconvénients</span></h4>
                     <ul>
-                        <li>Échoue à capturer les relations non-linéaires complexes.</li>
-                        <li>Sensible aux valeurs aberrantes (outliers).</li>
+                        <li data-i18n="lr_con_1">Échoue à capturer les relations non-linéaires complexes.</li>
+                        <li data-i18n="lr_con_2">Sensible aux valeurs aberrantes (outliers).</li>
                     </ul>
                 </div>
             </div>
@@ -85,52 +119,52 @@
 
         <!-- Modèle 2 -->
         <div class="model-card">
-            <span class="tag tag-complex">Arbre de Décision</span>
+            <span class="tag tag-complex" data-i18n="tag_tree">Arbre de Décision</span>
             <div class="model-header">
                 <i class="fas fa-sitemap"></i>
-                <h2>Arbres de Décision</h2>
+                <h2 data-i18n="model_dt_title">Arbres de Décision</h2>
             </div>
-            <p>Un modèle qui segmente les données en suivant des règles logiques (Si... Alors...). Très utile pour la visualisation.</p>
+            <p data-i18n="model_dt_desc">Un modèle qui segmente les données en suivant des règles logiques (Si... Alors...). Très utile pour la visualisation.</p>
             <div class="comparison-grid">
                 <div class="pros">
-                    <h4><i class="fas fa-check-circle"></i> Avantages</h4>
+                    <h4><i class="fas fa-check-circle"></i> <span data-i18n="h_pros">Avantages</span></h4>
                     <ul>
-                        <li>Facile à expliquer visuellement.</li>
-                        <li>Gère nativement les variables catégorielles.</li>
+                        <li data-i18n="dt_pro_1">Facile à expliquer visuellement.</li>
+                        <li data-i18n="dt_pro_2">Gère nativement les variables catégorielles.</li>
                     </ul>
                 </div>
                 <div class="cons">
-                    <h4><i class="fas fa-times-circle"></i> Inconvénients</h4>
+                    <h4><i class="fas fa-times-circle"></i> <span data-i18n="h_cons">Inconvénients</span></h4>
                     <ul>
-                        <li>Tendance élevée au <strong>surapprentissage</strong> (overfitting).</li>
-                        <li>Instable : une petite modification des données change tout l'arbre.</li>
+                        <li data-i18n="dt_con_1" data-i18n-html="true">Tendance élevée au <strong>surapprentissage</strong> (overfitting).</li>
+                        <li data-i18n="dt_con_2">Instable : une petite modification des données change tout l'arbre.</li>
                     </ul>
                 </div>
             </div>
         </div>
 
         <!-- Modèle 3 -->
-        <div class="model-card" style="border-color: #2e7d32; transform: scale(1.02); border-width: 3px;">
-            <span class="tag tag-champion">🏆 NOTRE CHOIX FINAL</span>
+        <div class="model-card" style="border-color: #2e7d32; border-width: 3px;">
+            <span class="tag tag-champion" data-i18n="tag_champion">🏆 NOTRE CHOIX FINAL</span>
             <div class="model-header">
                 <i class="fas fa-tree" style="color: #2e7d32;"></i>
-                <h2>Random Forest</h2>
+                <h2 data-i18n="model_rf_title">Random Forest (Forêt d'Arbres Décisionnels)</h2>
             </div>
-            <p>Une collection d'arbres de décision qui votent pour la meilleure prédiction. C'est l'algorithme que nous avons déployé.</p>
+            <p data-i18n="model_rf_desc">Une collection d'arbres de décision qui votent pour la meilleure prédiction (Ensemble Learning). C'est l'algorithme que nous avons déployé.</p>
             <div class="comparison-grid">
                 <div class="pros">
-                    <h4><i class="fas fa-check-circle"></i> Avantages</h4>
+                    <h4><i class="fas fa-check-circle"></i> <span data-i18n="h_pros">Avantages</span></h4>
                     <ul>
-                        <li><strong>Excellente précision</strong> sur les données tabulaires.</li>
-                        <li>Réduit drastiquement l'overfitting par rapport à un arbre seul.</li>
-                        <li>Fournit l'importance de chaque variable.</li>
+                        <li data-i18n="rf_pro_1" data-i18n-html="true"><strong>Meilleure accuracy (74.0%)</strong> post-SMOTEENN et Recall Churn élevé (<strong>78.9%</strong>, ROC-AUC <strong>0.83</strong>) sur test isolé.</li>
+                        <li data-i18n="rf_pro_2">Réduit drastiquement l'overfitting grâce au bagging.</li>
+                        <li data-i18n="rf_pro_3">Permet d'extraire la Feature Importance (variables décisives).</li>
                     </ul>
                 </div>
                 <div class="cons">
-                    <h4><i class="fas fa-times-circle"></i> Inconvénients</h4>
+                    <h4><i class="fas fa-times-circle"></i> <span data-i18n="h_cons">Inconvénients</span></h4>
                     <ul>
-                        <li>Plus complexe et lourd en mémoire (modèle .pkl volumineux).</li>
-                        <li>L'interprétation visuelle est plus difficile qu'un seul arbre.</li>
+                        <li data-i18n="rf_con_1">Plus complexe et lourd en mémoire (modèle .pkl).</li>
+                        <li data-i18n="rf_con_2">L'interprétation visuelle individuelle nécessite des outils spécifiques.</li>
                     </ul>
                 </div>
             </div>
@@ -138,39 +172,135 @@
 
         <!-- Modèle 4 -->
         <div class="model-card">
-            <span class="tag tag-complex">Deep Learning</span>
+            <span class="tag tag-complex" data-i18n="tag_deep">Deep Learning</span>
             <div class="model-header">
                 <i class="fas fa-project-diagram"></i>
-                <h2>Réseaux de Neurones</h2>
+                <h2 data-i18n="model_nn_title">Réseaux de Neurones</h2>
             </div>
-            <p>Inspirés du cerveau humain, ils sont capables d'apprendre des motifs extrêmement abstraits.</p>
+            <p data-i18n="model_nn_desc">Inspirés du cerveau humain, ils sont capables d'apprendre des motifs extrêmement abstraits.</p>
             <div class="comparison-grid">
                 <div class="pros">
-                    <h4><i class="fas fa-check-circle"></i> Avantages</h4>
+                    <h4><i class="fas fa-check-circle"></i> <span data-i18n="h_pros">Avantages</span></h4>
                     <ul>
-                        <li>Puissance inégalée sur d'énormes volumes de données.</li>
-                        <li>Adapté pour les données non structurées (images, son).</li>
+                        <li data-i18n="nn_pro_1">Puissance inégalée sur d'énormes volumes de données.</li>
+                        <li data-i18n="nn_pro_2">Adapté pour les données non structurées (images, son, texte).</li>
                     </ul>
                 </div>
                 <div class="cons">
-                    <h4><i class="fas fa-times-circle"></i> Inconvénients</h4>
+                    <h4><i class="fas fa-times-circle"></i> <span data-i18n="h_cons">Inconvénients</span></h4>
                     <ul>
-                        <li>"Boîte noire" : très difficile d'expliquer pourquoi un client part.</li>
-                        <li>Nécessite beaucoup plus de données et de puissance de calcul.</li>
+                        <li data-i18n="nn_con_1">"Boîte noire" : très difficile d'expliquer pourquoi un client part.</li>
+                        <li data-i18n="nn_con_2">Nécessite beaucoup plus de données et de puissance de calcul.</li>
                     </ul>
                 </div>
             </div>
         </div>
 
         <div class="choice-section">
-            <h2>Pourquoi le Random Forest pour Horizon Telecom ?</h2>
-            <p>Nous avons choisi le <strong>Random Forest</strong> car il offre le meilleur équilibre entre <strong>précision prédictive (93%)</strong> et <strong>interprétabilité métier</strong>. Pour Horizon Telecom, il ne suffit pas de savoir *qui* va partir, mais aussi *pourquoi* (ex: frais mensuels élevés, type de contrat). Le Random Forest nous permet d'extraire cette importance des variables de manière fiable tout en restant robuste face aux bruits du dataset.</p>
+            <h2 data-i18n="choice_why_title">Pourquoi le Random Forest pour Horizon Telecom ?</h2>
+            <p data-i18n="choice_why_desc" data-i18n-html="true">Nous avons choisi le <strong>Random Forest</strong> car il offre le meilleur équilibre sur le jeu de test isolé (20 %, sans fuite de données) entre <strong>Accuracy (74.0%, vs 79.5% sans rééchantillonnage)</strong>, <strong>Recall Churn (78.9%, contre 49.2% sans SMOTEENN)</strong>, <strong>ROC-AUC (0.83)</strong> et <strong>interprétabilité métier</strong>. Le Random Forest permet d'extraire l'importance des variables de manière fiable tout en restant robuste.</p>
         </div>
 
         <div style="text-align: center; margin: 40px 0;">
-            <a href="/" class="btn btn-primary"><i class="fas fa-home"></i> Retour à l'App</a>
-            <a href="/details" class="btn btn-outline"><i class="fas fa-file-alt"></i> Détails Techniques</a>
+            <a href="/" class="btn btn-primary" style="margin-right: 10px;"><i class="fas fa-home"></i> <span data-i18n="nav_back_app">Retour à l'App</span></a>
+            <a href="/details" class="btn btn-outline"><i class="fas fa-file-alt"></i> <span data-i18n="nav_methodology">Détails Techniques</span></a>
         </div>
     </div>
+
+    <script>
+        const modelLabels = {
+            fr: ['Régression Logistique', 'Arbre de Décision', 'Gradient Boosting', 'Random Forest (Déployé)'],
+            en: ['Logistic Regression', 'Decision Tree', 'Gradient Boosting', 'Random Forest (Deployed)']
+        };
+        const metricLabels = {
+            fr: ['Accuracy (%)', 'Recall Churn (%)', 'F1-Score (%)'],
+            en: ['Accuracy (%)', 'Churn Recall (%)', 'F1-Score (%)']
+        };
+
+        document.addEventListener("DOMContentLoaded", function() {
+            const currentLang = localStorage.getItem('preferred_lang') || 'fr';
+            const ctx = document.getElementById('benchmarkChart').getContext('2d');
+            
+            window.benchmarkChartInstance = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: modelLabels[currentLang],
+                    datasets: [
+                        {
+                            label: metricLabels[currentLang][0],
+                            data: [71.9, 72.8, 72.5, 74.0],
+                            backgroundColor: 'rgba(54, 162, 235, 0.75)',
+                            borderColor: '#36a2eb',
+                            borderWidth: 1.5,
+                            borderRadius: 6
+                        },
+                        {
+                            label: metricLabels[currentLang][1],
+                            data: [82.9, 81.3, 80.8, 78.9],
+                            backgroundColor: 'rgba(255, 99, 132, 0.75)',
+                            borderColor: '#ff6384',
+                            borderWidth: 1.5,
+                            borderRadius: 6
+                        },
+                        {
+                            label: metricLabels[currentLang][2],
+                            data: [61.0, 61.3, 60.9, 61.7],
+                            backgroundColor: 'rgba(75, 192, 192, 0.75)',
+                            borderColor: '#4bc0c0',
+                            borderWidth: 1.5,
+                            borderRadius: 6
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            max: 100,
+                            ticks: {
+                                callback: function(value) { return value + "%"; }
+                            },
+                            grid: { color: '#f1f5f9' }
+                        },
+                        x: {
+                            grid: { display: false }
+                        }
+                    },
+                    plugins: {
+                        legend: {
+                            position: 'top',
+                            labels: {
+                                boxWidth: 14,
+                                font: { size: 12, family: "'Segoe UI', sans-serif" }
+                            }
+                        },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    return ` ${context.dataset.label}: ${context.parsed.y}%`;
+                                }
+                            }
+                        }
+                    },
+                    animation: {
+                        duration: 1200
+                    }
+                }
+            });
+        });
+
+        window.addEventListener('languageChanged', function(e) {
+            const lang = e.detail.lang;
+            if (window.benchmarkChartInstance) {
+                window.benchmarkChartInstance.data.labels = modelLabels[lang] || modelLabels.fr;
+                window.benchmarkChartInstance.data.datasets[0].label = metricLabels[lang][0];
+                window.benchmarkChartInstance.data.datasets[1].label = metricLabels[lang][1];
+                window.benchmarkChartInstance.data.datasets[2].label = metricLabels[lang][2];
+                window.benchmarkChartInstance.update();
+            }
+        });
+    </script>
 </body>
 </html>
